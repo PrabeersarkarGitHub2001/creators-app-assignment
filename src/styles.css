@@ -1,0 +1,6 @@
+@import './styles/base.css';
+@import './styles/auth.css';
+@import './styles/dashboard.css';
+@import './styles/bookings.css';
+@import './styles/availability.css';
+@import './styles/website.css';
