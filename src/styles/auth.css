@@ -197,13 +197,11 @@
 }
 
 .auth-back {
-  position: absolute;
-  top: 24px;
-  left: 24px;
   display: grid;
   place-items: center;
   width: 34px;
   height: 34px;
+  margin: 0 0 16px;
   border: 1px solid #ece9e4;
   border-radius: 10px;
   background: #fff;
@@ -241,7 +239,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin: 6px 0 24px;
+  margin: 0 0 22px;
   padding: 8px 9px 8px 14px;
   border-radius: 11px;
   background: #f6f4f1;
