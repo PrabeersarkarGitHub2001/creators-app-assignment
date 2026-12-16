@@ -16,6 +16,7 @@ import {
   Sparkle,
   Video,
   X,
+  Info,
 } from '../../components/Icons'
 import { inr, type FanRequest, type UpcomingCall } from '../../lib/data'
 import { useApp, type CallPhase } from '../../lib/store'
@@ -128,9 +129,9 @@ function badgeFromWhen(when: string) {
   return { top: m[2].toUpperCase(), day: m[3] }
 }
 
-function FanBadge({ top, day }: { top: string; day: string }) {
+function FanBadge({ top, day, dark = false }: { top: string; day: string; dark?: boolean }) {
   return (
-    <span className="date-badge">
+    <span className={`date-badge${dark ? ' dark' : ''}`}>
       <i>{top}</i>
       <b>{day}</b>
     </span>
@@ -257,7 +258,7 @@ function CallRoom({ call, onLeave }: { call: UpcomingCall; onLeave: (seconds: nu
 
 function phaseLabel(phase: CallPhase) {
   if (phase === 'live') return 'Started 2 min ago'
-  if (phase === 'window') return 'Join window open'
+  if (phase === 'window') return 'in 8 min'
   return 'in 2h 15m'
 }
 
@@ -292,7 +293,7 @@ function UpcomingRows({
         const menuOpen = menuFor === c.id
         return (
           <div className="upcoming-row" key={c.id}>
-            <FanBadge top={c.badgeTop} day={c.badgeDay} />
+            <FanBadge top={c.badgeTop} day={c.badgeDay} dark={isNext} />
             <span className="avatar avatar-sm" style={{ background: c.color }}>
               {c.initials}
             </span>
@@ -305,11 +306,21 @@ function UpcomingRows({
             <div className="upcoming-actions">
               {joinable ? (
                 <>
-                  <span className={`live-tag${phase === 'window' ? ' soon' : ''}`}>
-                    <i /> {phase === 'live' ? 'Live' : 'Open now'}
-                  </span>
-                  <button type="button" className="btn btn-danger btn-xs" onClick={onJoin}>
-                    Join now
+                  {phase === 'live' ? (
+                    <span className="live-tag">
+                      <i /> Live
+                    </span>
+                  ) : (
+                    <span className="starts-in soon">
+                      <Clock size={12} /> Starts in 8 min
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    className={`btn join-pill${phase === 'live' ? ' live' : ''}`}
+                    onClick={onJoin}
+                  >
+                    <Video size={12} /> {phase === 'live' ? 'Join now' : 'Join'}
                   </button>
                 </>
               ) : isNext ? (
@@ -506,11 +517,13 @@ function BookingsDashboard() {
       <div className="stat-grid">
         {stats.map((s) => (
           <div className="stat-card" key={s.label}>
-            <div className="stat-top">
-              <span className="stat-ico">{s.icon}</span>
-              <span className="stat-label">{s.label}</span>
+            <div className="stat-band">
+              <div className="stat-top">
+                <span className="stat-ico">{s.icon}</span>
+                <span className="stat-label">{s.label}</span>
+              </div>
+              <div className="stat-value">{s.value}</div>
             </div>
-            <div className="stat-value">{s.value}</div>
             <div className="stat-foot">
               <Sparkline />
               <span>
@@ -524,6 +537,18 @@ function BookingsDashboard() {
       <div className="bookings-grid">
         {/* ------------------------------- left column ------------------------------ */}
         <div className="bookings-left">
+          <div className="left-rule" />
+          <div className="past-row">
+            <button
+              type="button"
+              className="past-calls"
+              onClick={() =>
+                toast.show('Past calls', { detail: '3 completed calls · 90 min total · ₹4,300 earned.', kind: 'info' })
+              }
+            >
+              Past calls <ChevronRight size={13} />
+            </button>
+          </div>
           <div className="section-head">
             <div className="section-title">
               Needs your response <span>{requests.length}</span>
@@ -551,9 +576,13 @@ function BookingsDashboard() {
                       <div>
                         <div className="request-name">
                           <b>{r.name}</b>
-                          <span className="tag-chip">{r.tag}</span>
+                          <span className="request-kind">
+                            {r.kind === 'Video' ? <Video size={12} /> : <Mic size={12} />} {r.kind} · {r.duration} min
+                          </span>
                         </div>
-                        <span className="request-handle">{r.handle}</span>
+                        <span className="request-handle">
+                          {r.handle} · {r.tag}
+                        </span>
                       </div>
                     </div>
                     <div className="request-price">
@@ -566,20 +595,15 @@ function BookingsDashboard() {
 
                   <div className="request-meta">
                     <span>
-                      <Video size={13} /> {r.kind} · {r.duration} min
-                    </span>
-                    <span>
                       <Calendar size={13} /> {r.when}
                     </span>
                   </div>
 
                   {r.otherNote && (
                     <div className="request-other">
-                      <Sparkle size={13} /> {r.otherNote}
+                      <Info size={13} /> {r.otherNote}
                     </div>
                   )}
-
-                  <p className="request-quote">{r.message}</p>
 
                   <div className="request-foot">
                     <button type="button" className="link-btn strong" onClick={() => setPanelRequest(r)}>
@@ -617,16 +641,6 @@ function BookingsDashboard() {
 
         {/* ------------------------------- right column ----------------------------- */}
         <aside className="bookings-right">
-          <button
-            type="button"
-            className="past-calls"
-            onClick={() =>
-              toast.show('Past calls', { detail: '3 completed calls · 90 min total · ₹4,300 earned.', kind: 'info' })
-            }
-          >
-            Past calls <span>3</span>
-          </button>
-
           <div className={`next-call${isLive ? ' live' : ''}`}>
             {nextCall ? (
               <>
@@ -636,7 +650,7 @@ function BookingsDashboard() {
                       <i /> Live now
                     </span>
                   ) : (
-                    <span>Next call</span>
+                    <span className="next-pill">Next call</span>
                   )}
                   <span className={isLive ? 'live-ago' : ''}>{phaseLabel(callPhase)}</span>
                 </div>
@@ -647,9 +661,13 @@ function BookingsDashboard() {
                     <span>{nextCall.detail}</span>
                   </div>
                 </div>
-                {isLive || isWindow ? (
+                {isLive ? (
                   <button type="button" className="btn btn-danger btn-block next-join" onClick={joinCall}>
                     Join now
+                  </button>
+                ) : isWindow ? (
+                  <button type="button" className="btn btn-light btn-block next-join light" onClick={joinCall}>
+                    Join call
                   </button>
                 ) : (
                   <button type="button" className="next-btn-waiting" disabled>
@@ -660,7 +678,7 @@ function BookingsDashboard() {
                   {isLive
                     ? `${nextCall.name.split(' ')[0]} is waiting for you.`
                     : isWindow
-                      ? 'The call is open — join whenever you’re ready.'
+                      ? `Check your camera and mic in the lobby before ${nextCall.name.split(' ')[0]} joins.`
                       : 'You can join 10 minutes before the call.'}
                 </p>
               </>
