@@ -6,7 +6,7 @@ Built with **Vite**, **React 18**, **TypeScript** and hand-written CSS (no UI ki
 
 ## Live demo
 
-- **Deployed app:** https://creators-app-assignment.vercel.app
+- **Deployed app:** https://creators-app-assignment-ecru.vercel.app
 - **Repository:** https://github.com/prabeersarkar/creators-app-assignment
 
 ## Flows implemented
